@@ -1,0 +1,3 @@
+/* Tailwind v4：只引入 theme 变量与 utilities，跳过 preflight，避免与 antd 样式冲突 */
+@import 'tailwindcss/theme' layer(theme);
+@import 'tailwindcss/utilities' layer(utilities);

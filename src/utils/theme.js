@@ -4,9 +4,6 @@
  * @Last Modified by:   shuoshubao
  * @Last Modified time: 2022-06-06 20:04:39
  */
-// import memoizeOne from 'memoize-one'
-import { request } from '@/utils'
-
 const themeKey = 'theme'
 
 export const isDarkTheme = () => {
@@ -21,39 +18,11 @@ export const getTheme = () => {
   return 'light'
 }
 
-const antdStyleCdnPrefix = 'https://unpkg.com/antd@4.18.7/dist'
-
-const DarkThemeAntdStyleCdnUrl = [antdStyleCdnPrefix, 'antd.dark.min.css'].join('/')
-const LightThemeAntdStyleCdnUrl = [antdStyleCdnPrefix, 'antd.min.css'].join('/')
-
-export const setTheme = async () => {
-  const theme = getTheme()
-
-  document.body.dataset.theme = theme
-
-  const antdStyleCdnUrl = isDarkTheme() ? DarkThemeAntdStyleCdnUrl : LightThemeAntdStyleCdnUrl
-
-  const text = await request(
-    {
-      url: antdStyleCdnUrl,
-      responseType: 'text'
-    },
-    {
-      cacheThreshold: Infinity,
-      showLoading: false
-    }
-  )
-
-  const styleNode = document.createElement('style')
-  styleNode.setAttribute('data-theme', theme)
-  styleNode.innerHTML = text
-    .replace('/*# sourceMappingURL=antd.min.css.map*/', '')
-    .replace('/*# sourceMappingURL=antd.dark.min.css.map*/', '')
-  document.head.insertBefore(styleNode, document.head.firstChild)
-
-  const oldThemeNode = document.querySelector(`style[data-theme="${isDarkTheme() ? 'light' : 'dark'}"]`)
-
-  if (oldThemeNode) {
-    document.head.removeChild(oldThemeNode)
+// antd 6 用 CSS-in-JS 自带样式，明暗主题由 App.jsx 的 ConfigProvider theme.algorithm 处理；
+// 这里只维护 body[data-theme] 供应用自有 less（layout.less 中的暗色布局规则）使用，不再注入 antd 4 的 CDN CSS
+// （antd 4 的 CSS 套在 antd 6 的 DOM 上会导致 Select 等组件样式错乱）。
+export const setTheme = () => {
+  if (document.body) {
+    document.body.dataset.theme = getTheme()
   }
 }

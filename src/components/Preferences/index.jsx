@@ -1,0 +1,106 @@
+/*
+ * @Author: shuoshubao
+ * @Date:   2022-04-12 20:59:52
+ * @Last Modified by:   shuoshubao
+ * @Last Modified time: 2022-06-01 16:38:34
+ */
+import { setTheme as updateTheme } from '@/utils'
+import FolderOpenOutlined from '@ant-design/icons/FolderOpenOutlined'
+import { dialog } from '@electron/remote'
+import { Input, Modal, Segmented, Tabs } from 'antd'
+import { ipcRenderer } from 'electron'
+import React, { useEffect, useState } from 'react'
+import { ThemeOptions } from './config'
+
+const Index = () => {
+  const [activeKey, setActiveKey] = useState('appearance')
+  const [visible, setVisible] = useState(false)
+  const [theme, setTheme] = useState()
+  const [defaultPath, setDefaultPath] = useState()
+
+  useEffect(() => {
+    setTheme(ipcRenderer.sendSync('getStore', 'theme'))
+    setDefaultPath(ipcRenderer.sendSync('getStore', 'defaultPath'))
+  }, [setTheme, setDefaultPath])
+
+  useEffect(() => {
+    ipcRenderer.on('showPreferencesModal', () => {
+      setVisible(true)
+    })
+  }, [setVisible])
+
+  useEffect(() => {
+    ipcRenderer.on('native-theme-updated', () => {})
+  }, [])
+
+  const handleChangeTheme = value => {
+    ipcRenderer.send('changeTheme', value)
+    window.localStorage.setItem('theme', value)
+    setTheme(value)
+    updateTheme()
+  }
+
+  const handleSelectDefaultPath = async () => {
+    const { canceled, filePaths } = await dialog.showOpenDialog({
+      properties: ['openDirectory']
+    })
+    if (canceled) {
+      return
+    }
+    const [filePath] = filePaths
+    ipcRenderer.send('setStore', 'defaultPath', filePath)
+    setDefaultPath(filePath)
+  }
+
+  if (!theme) {
+    return null
+  }
+
+  return (
+    <Modal
+      open={visible}
+      title="偏好设置"
+      footer={null}
+      width={600}
+      destroyOnHidden
+      styles={{
+        body: {
+          padding: '20px 10px 10px 0',
+          minHeight: 200
+        }
+      }}
+      onCancel={() => {
+        setVisible(false)
+      }}
+    >
+      <Tabs
+        tabPosition="left"
+        activeKey={activeKey}
+        onChange={setActiveKey}
+        items={[
+          {
+            key: 'appearance',
+            label: '外观',
+            children: <Segmented block value={theme} options={ThemeOptions} onChange={handleChangeTheme} />
+          },
+          {
+            key: 'defaultPath',
+            label: '默认路径',
+            children: (
+              <Input
+                value={defaultPath}
+                readOnly
+                suffix={<FolderOpenOutlined onClick={handleSelectDefaultPath} />}
+                style={{ width: 400 }}
+              />
+            )
+          }
+        ]}
+      />
+    </Modal>
+  )
+}
+
+Index.displayName = 'Preferences'
+
+export default Index

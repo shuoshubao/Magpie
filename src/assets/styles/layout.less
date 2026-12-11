@@ -1,7 +1,16 @@
 // 整体布局
 body {
-  font: 14px BlinkMacSystemFont, Roboto, Helvetica Neue, Helvetica, PingFangSC-Regular, Hiragino Sans GB,
-    Microsoft YaHei, SimSun, sans-serif;
+  margin: 0;
+  font:
+    14px BlinkMacSystemFont,
+    Roboto,
+    Helvetica Neue,
+    Helvetica,
+    PingFangSC-Regular,
+    Hiragino Sans GB,
+    Microsoft YaHei,
+    SimSun,
+    sans-serif;
   background-color: #f7f7f7;
 }
 
@@ -55,7 +64,7 @@ body {
       a {
         color: #333;
         &:hover {
-          color: #1890ff;
+          color: #722ed1;
         }
       }
     }
@@ -63,7 +72,7 @@ body {
   .site-layout-logo {
     display: flex;
     align-items: center;
-    color: #1890ff;
+    color: #722ed1;
     white-space: nowrap;
     text-align: center;
     .anticon {
@@ -75,7 +84,7 @@ body {
       justify-content: center;
       width: 40px;
       height: 40px;
-      color: #1890ff;
+      color: #722ed1;
     }
     .site-layout-logo-text {
       display: inline-block;
@@ -83,6 +92,32 @@ body {
       color: #333;
       font-size: 20px;
       line-height: 40px;
+    }
+  }
+}
+
+body[data-theme='dark'] {
+  .site-layout {
+    background-color: #141414;
+    & > .ant-layout-content {
+      background-color: #141414;
+      & > .site-layout-content {
+        & > div:only-child {
+          background-color: #141414;
+        }
+      }
+    }
+  }
+  .site-layout-sider {
+    .site-layout-logo-link {
+      border-bottom-color: #303030;
+      .site-layout-logo-icon {
+        background-color: #141414;
+        color: hsla(0, 0%, 100%, 0.85);
+      }
+      .site-layout-logo-text {
+        color: hsla(0, 0%, 100%, 0.85);
+      }
     }
   }
 }

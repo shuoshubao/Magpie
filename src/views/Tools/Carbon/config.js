@@ -8,7 +8,6 @@ import { injectHighlightStyle } from '@/utils/highlight'
 import { convertDataToEnum } from '@nbfe/tools'
 
 export const HighlightThemes = [
-  'seti-ui',
   'default',
   'dark',
   'github',
